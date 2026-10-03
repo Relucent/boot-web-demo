@@ -10,7 +10,7 @@ import lombok.Data;
 @SuppressWarnings("serial")
 public class PaginationQO<T> implements Pagination {
     @Schema(description = "查询的偏移量，从0开始", example = "0")
-    private long offset = 1;
+    private long offset = 0;
     @Schema(description = "每页记录条数", example = "20")
     private long limit = 20;
     @Schema(description = "查询条件")

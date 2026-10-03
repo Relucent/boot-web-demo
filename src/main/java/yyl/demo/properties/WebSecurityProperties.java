@@ -3,10 +3,12 @@ package yyl.demo.properties;
 import java.time.Duration;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
 
 import lombok.Data;
 
 @ConfigurationProperties(prefix = "custom.security.web-security")
+@Component
 @Data
 public class WebSecurityProperties {
 

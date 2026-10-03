@@ -9,8 +9,8 @@ import lombok.Data;
  * 文件存储
  * @author YYL
  */
-@Component
 @ConfigurationProperties(prefix = "custom.file-store")
+@Component
 @Data
 public class FileStoreProperties {
     private String directory = "/data/boot-web-demo/";

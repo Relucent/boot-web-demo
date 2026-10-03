@@ -19,8 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.github.relucent.base.common.exception.ExceptionUtil;
 import com.github.relucent.base.common.identifier.IdUtil;
+import com.github.relucent.base.common.tree.TreeBuildRule;
+import com.github.relucent.base.common.tree.TreeBuildRule.NodeFilter;
 import com.github.relucent.base.common.tree.TreeUtil;
-import com.github.relucent.base.common.tree.TreeUtil.NodeFilter;
 
 import yyl.demo.common.constant.IdConstant;
 import yyl.demo.common.constant.SymbolConstant;
@@ -63,7 +64,7 @@ public class PermissionService {
         validate(dto);
         PermissionEntity entity = new PermissionEntity();
         PermissionKit.copyProperties(dto, entity);
-        entity.setId(IdUtil.timeId());
+        entity.setId(IdUtil.ulid());
         if (entity.getOrdinal() == null) {
             entity.setOrdinal("1000");
         }
@@ -167,14 +168,15 @@ public class PermissionService {
             String[] permissionIds = principal.getPermissionIds();
             filter = filter.and(new PermissionIdsFilter(permissionIds));
         }
-        return TreeUtil.buildTree(//
-                rootId, //
-                entities, //
-                n -> n, //
-                filter, //
-                PermissionNodeVO::getId, //
-                PermissionNodeVO::getParentId, //
-                PermissionNodeVO::setChildren//
+
+        return TreeUtil.buildTree(entities, rootId, //
+                TreeBuildRule.<PermissionNodeVO, PermissionNodeVO, String>builder()//
+                        .id(PermissionNodeVO::getId)//
+                        .parentId(PermissionNodeVO::getParentId)//
+                        .adapter(n -> n)//
+                        .children(PermissionNodeVO::setChildren)//
+                        .nodeFilter(filter)//
+                        .build()//
         );
     }
 
@@ -184,7 +186,7 @@ public class PermissionService {
     public void forceRefreshIdPath() {
         List<PermissionEntity> entities = permissionMapper.findAll();
         // 递归设置ID路径
-        TreeUtil.recursiveSetIdPath(entities, // 节点列表
+        TreeUtil.rebuildIdPath(entities, // 节点列表
                 PermissionEntity::getId, // 获取ID的方法
                 PermissionEntity::getParentId, // 获取父ID的方法
                 PermissionEntity::setIdPath, // 设置ID路径的方法
@@ -232,8 +234,14 @@ public class PermissionService {
             return SymbolConstant.SEPARATOR + id + SymbolConstant.SEPARATOR;
         }
         List<String> idList = new ArrayList<>();
+        Set<String> visited = new HashSet<>();
         idList.add(id);
+        visited.add(id);
         while (parentId != null && !IdConstant.ROOT_ID.equals(parentId)) {
+            // 兜底：历史脏数据可能已存在环，发现重复立即报错，避免死循环/OOM
+            if (!visited.add(parentId)) {
+                throw ExceptionUtil.prompt("功能层级数据存在循环，无法保存");
+            }
             idList.add(parentId);
             PermissionEntity parentEntity = permissionMapper.selectById(parentId);
             if (parentEntity == null) {
@@ -279,7 +287,8 @@ public class PermissionService {
     private void updateChildrenIdPath(PermissionEntity parent) {
         Collection<PermissionEntity> entities = findAllByParentId(parent.getId());
         // 递归设置ID路径
-        TreeUtil.recursiveSetIdPath(entities, // 节点列表
+        TreeUtil.rebuildIdPath(//
+                entities, // 节点列表
                 PermissionEntity::getId, // 获取ID的方法
                 PermissionEntity::getParentId, // 获取父ID的方法
                 PermissionEntity::setIdPath, // 设置ID路径的方法
@@ -301,7 +310,7 @@ public class PermissionService {
         }
 
         @Override
-        public boolean accept(PermissionNodeVO node, int depth, boolean leaf) {
+        public boolean test(PermissionNodeVO node, int depth, boolean leaf) {
             return (ArrayUtils.contains(permissionIds, node.getId()) || !leaf);
         }
     }
@@ -314,7 +323,7 @@ public class PermissionService {
         }
 
         @Override
-        public boolean accept(PermissionNodeVO model, int depth, boolean leaf) {
+        public boolean test(PermissionNodeVO model, int depth, boolean leaf) {
             return model.getType().intValue() <= type.intValue();
         }
     }

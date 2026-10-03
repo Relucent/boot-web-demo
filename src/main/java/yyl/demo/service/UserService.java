@@ -147,7 +147,7 @@ public class UserService {
             updated.setId(id);
             updated.setEnabled(bool.value());
             String identity = Securitys.getUserId();
-            AuditableUtil.setCreated(updated, identity);
+            AuditableUtil.setUpdated(updated, identity);
             userMapper.updateById(updated);
         }
     }

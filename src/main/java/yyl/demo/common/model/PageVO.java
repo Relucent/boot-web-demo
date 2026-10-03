@@ -19,7 +19,7 @@ public class PageVO<T> implements Page<T> {
     // =================================Fields================================================
     /** 查询的偏移量(从0开始) */
     @Schema(description = "查询的偏移量，从0开始")
-    private long offset = 1;
+    private long offset = 0;
     /** 每页记录条数 */
     @Schema(description = "每页记录条数")
     private long limit = 20;

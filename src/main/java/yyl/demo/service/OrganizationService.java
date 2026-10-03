@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.github.relucent.base.common.exception.ExceptionUtil;
 import com.github.relucent.base.common.identifier.IdUtil;
+import com.github.relucent.base.common.tree.TreeBuildRule;
 import com.github.relucent.base.common.tree.TreeUtil;
 
 import yyl.demo.common.constant.IdConstant;
@@ -54,7 +55,7 @@ public class OrganizationService {
         validate(dto);
         OrganizationEntity entity = new OrganizationEntity();
         OrganizationKit.copyProperties(dto, entity);
-        entity.setId(IdUtil.timeId());
+        entity.setId(IdUtil.ulid());
         entity.setIdPath(forceGetIdPath(entity));
         String identity = Securitys.getUserId();
         AuditableUtil.setCreated(entity, identity);
@@ -138,13 +139,14 @@ public class OrganizationService {
      */
     public List<OrganizationNodeVO> getOrganizationTree() {
         List<OrganizationNodeVO> nodes = organizationMapper.findAllNode();
-        return TreeUtil.buildTree(//
-                IdConstant.ROOT_ID, //
-                nodes, //
-                n -> n, //
-                OrganizationNodeVO::getId, //
-                OrganizationNodeVO::getParentId, //
-                OrganizationNodeVO::setChildren//
+        return TreeUtil.buildTree(nodes, IdConstant.ROOT_ID, //
+                TreeBuildRule.<OrganizationNodeVO, OrganizationNodeVO, String>builder()//
+                        .id(OrganizationNodeVO::getId)//
+                        .parentId(OrganizationNodeVO::getParentId)//
+                        .adapter(n -> n)//
+                        .children(OrganizationNodeVO::setChildren)//
+                        .build()//
+
         );
     }
 
@@ -154,7 +156,7 @@ public class OrganizationService {
     public void forceRefreshIdPath() {
         List<OrganizationEntity> entities = organizationMapper.findAll();
         // 递归设置ID路径
-        TreeUtil.recursiveSetIdPath(entities, // 节点列表
+        TreeUtil.rebuildIdPath(entities, // 节点列表
                 OrganizationEntity::getId, // 获取ID的方法
                 OrganizationEntity::getParentId, // 获取父ID的方法
                 OrganizationEntity::setIdPath, // 设置ID路径的方法
@@ -192,8 +194,14 @@ public class OrganizationService {
             return SymbolConstant.SEPARATOR + id + SymbolConstant.SEPARATOR;
         }
         List<String> idList = new ArrayList<>();
+        Set<String> visited = new HashSet<>();
         idList.add(id);
+        visited.add(id);
         while (parentId != null && !IdConstant.ROOT_ID.equals(parentId)) {
+            // 兜底：历史脏数据可能已存在环，发现重复立即报错，避免死循环/OOM
+            if (!visited.add(parentId)) {
+                throw ExceptionUtil.prompt("机构层级数据存在循环，无法保存");
+            }
             idList.add(parentId);
             OrganizationEntity parentEntity = organizationMapper.selectById(parentId);
             if (parentEntity == null) {
@@ -239,7 +247,7 @@ public class OrganizationService {
     private void updateChildrenIdPath(OrganizationEntity parent) {
         Collection<OrganizationEntity> entities = findAllByParentId(parent.getId());
         // 递归设置ID路径
-        TreeUtil.recursiveSetIdPath(entities, // 节点列表
+        TreeUtil.rebuildIdPath(entities, // 节点列表
                 OrganizationEntity::getId, // 获取ID的方法
                 OrganizationEntity::getParentId, // 获取父ID的方法
                 OrganizationEntity::setIdPath, // 设置ID路径的方法

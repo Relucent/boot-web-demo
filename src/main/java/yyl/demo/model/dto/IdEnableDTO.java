@@ -3,6 +3,7 @@ package yyl.demo.model.dto;
 import java.io.Serializable;
 
 import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -17,7 +18,7 @@ public class IdEnableDTO implements Serializable {
     private String id;
 
     @Schema(description = "是否可用(0禁用,1启用)")
-    @NotEmpty(message = "是否可用标志不能为空")
+    @NotNull(message = "是否可用标志不能为空")
     private Integer enabled;
 
 }

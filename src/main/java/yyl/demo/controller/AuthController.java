@@ -4,10 +4,10 @@ import javax.annotation.security.PermitAll;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.github.relucent.base.plugin.model.Result;
@@ -48,8 +48,7 @@ public class AuthController {
     }
 
     @Operation(summary = " 用户登出")
-    @GetMapping("/logout")
-    @PostMapping("/logout")
+    @RequestMapping(method = { RequestMethod.GET, RequestMethod.POST }, value = "/logout")
     @PermitAll
     public Result<?> logout() {
         authenticationTokenService.logout();

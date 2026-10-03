@@ -12,14 +12,16 @@ import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerIntercept
 @Configuration
 public class MybatisConfiguration {
 
-	/**
-	 * 添加分页插件
-	 * @return MybatisPlus 拦截器
-	 */
-	@Bean
-	MybatisPlusInterceptor mybatisPlusInterceptor() {
-		MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-		interceptor.addInnerInterceptor(new PaginationInnerInterceptor());
-		return interceptor;
-	}
+    /**
+     * 添加分页插件
+     * @return MybatisPlus 拦截器
+     */
+    @Bean
+    MybatisPlusInterceptor mybatisPlusInterceptor() {
+        PaginationInnerInterceptor paginationInterceptor = new PaginationInnerInterceptor();
+        paginationInterceptor.setMaxLimit(5000L);
+        MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
+        interceptor.addInnerInterceptor(paginationInterceptor);
+        return interceptor;
+    }
 }
