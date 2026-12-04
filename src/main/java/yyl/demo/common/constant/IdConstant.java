@@ -8,9 +8,13 @@ import org.apache.commons.lang3.StringUtils;
 
 import com.github.relucent.base.common.net.NetworkUtil;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 /**
  * ID常量
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class IdConstant {
 
     /** 数据中，代表无关联的ID */
@@ -42,8 +46,5 @@ public class IdConstant {
      */
     public static boolean isNonId(String id) {
         return StringUtils.isEmpty(id) || NONX.equals(id);
-    }
-
-    IdConstant() {
     }
 }

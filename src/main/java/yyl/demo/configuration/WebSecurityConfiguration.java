@@ -1,7 +1,5 @@
 package yyl.demo.configuration;
 
-import javax.servlet.http.HttpServletResponse;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.ApplicationContext;
@@ -22,6 +20,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import com.github.relucent.base.common.json.JsonUtil;
 import com.github.relucent.base.plugin.model.Result;
 
+import jakarta.servlet.http.HttpServletResponse;
 import yyl.demo.common.matcher.PermitUrlMatcher;
 import yyl.demo.common.util.WebUtil;
 import yyl.demo.properties.WebSecurityProperties;
@@ -50,11 +49,11 @@ public class WebSecurityConfiguration {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         PermitUrlMatcher permitUrlMatcher = permitUrlMatcher();
         return http// ->
-                .authorizeRequests(scope -> scope
+                .authorizeHttpRequests(scope -> scope
                         // 不需要身份认证的资源
-                        .antMatchers(permitUrlMatcher.getPermitAllUrls()).permitAll()
+                        .requestMatchers(permitUrlMatcher.getPermitAllUrls()).permitAll()
                         // 需要进行身份认证才能访问的资源
-                        .antMatchers(permitUrlMatcher.getAuthenticatedUrls()).authenticated()
+                        .requestMatchers(permitUrlMatcher.getAuthenticatedUrls()).authenticated()
                         // 其余资源放行
                         .anyRequest().permitAll()//
                 )
@@ -84,8 +83,11 @@ public class WebSecurityConfiguration {
                         })//
                 )
                 // 禁用缓存 | 允许 IFrame 嵌套
-                .headers(scope -> scope.cacheControl().and().frameOptions().disable())
-                // 构建 SecurityFilterChain
+                .headers(headers -> headers//
+                        .cacheControl(cache -> cache.disable())// 禁用缓存
+                        .frameOptions(frame -> frame.disable())// X-Frame-Options，允许IFRAME嵌套
+                )//
+                 // 构建 SecurityFilterChain
                 .build();
     }
 
@@ -95,8 +97,7 @@ public class WebSecurityConfiguration {
             @Override
             public void customize(WebSecurity web) {
                 // 放行所有OPTIONS请求
-                web.ignoring().antMatchers(HttpMethod.OPTIONS, "/**");
-
+                web.ignoring().requestMatchers(HttpMethod.OPTIONS, "/**");
             }
         };
     }
@@ -140,7 +141,9 @@ public class WebSecurityConfiguration {
     @Bean
     @ConditionalOnMissingBean(UserDetailsService.class)
     UserDetailsService userDetailsService() {
-        return username -> null;
+        return username -> {
+            throw new org.springframework.security.core.userdetails.UsernameNotFoundException(username);
+        };
     }
 
     /**

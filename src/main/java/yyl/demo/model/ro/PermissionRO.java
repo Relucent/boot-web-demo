@@ -3,40 +3,43 @@ package yyl.demo.model.ro;
 import java.io.Serializable;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AccessLevel;
 import lombok.Data;
+import lombok.experimental.FieldDefaults;
 
 @Schema(name = "许可信息_PermissionRO")
 @SuppressWarnings("serial")
 @Data
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class PermissionRO implements Serializable {
 
     @Schema(description = "主键")
-    private String id;
+    String id;
 
     @Schema(description = "上级ID")
-    private String parentId;
+    String parentId;
 
     @Schema(description = "上级名称")
-    private String parentName;
+    String parentName;
 
     @Schema(description = "类别")
-    private Integer type;
+    Integer type;
 
     @Schema(description = "名称")
-    private String name;
+    String name;
 
     @Schema(description = "编码")
-    private String code;
+    String code;
 
     @Schema(description = "访问路径")
-    private String path;
+    String path;
 
     @Schema(description = "图标")
-    private String icon;
+    String icon;
 
     @Schema(description = "备注")
-    private String remark;
+    String remark;
 
     @Schema(description = "排序号")
-    private String ordinal;
+    String ordinal;
 }

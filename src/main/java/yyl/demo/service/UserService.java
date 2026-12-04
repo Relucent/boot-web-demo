@@ -4,6 +4,7 @@ import java.security.KeyPair;
 import java.security.PrivateKey;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +38,7 @@ import yyl.demo.model.qo.UserQO;
 import yyl.demo.model.ro.UserRO;
 import yyl.demo.model.vo.UserVO;
 import yyl.demo.security.Securitys;
+import yyl.demo.security.store.AuthenticationTokenStore;
 import yyl.demo.security.store.RsaKeyPairStore;
 
 /**
@@ -58,6 +60,8 @@ public class UserService {
     private RsaKeyPairStore rsaKeyPairStore;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private AuthenticationTokenStore authenticationTokenStore;
 
     // ==============================Methods==========================================
     /**
@@ -106,6 +110,8 @@ public class UserService {
         String identity = Securitys.getUserId();
         AuditableUtil.setUpdated(updated, identity);
         userMapper.updateById(updated);
+        // 用户已删除，立即失效其全部令牌
+        authenticationTokenStore.invalidateByUserIds(Collections.singletonList(id));
     }
 
     /**
@@ -130,6 +136,8 @@ public class UserService {
 
         // 更新用户角色
         updateUserRole(entity.getId(), dto.getRoleIds());
+        // 用户信息/角色可能变更，失效其全部令牌，强制重新登录以重建权限快照
+        authenticationTokenStore.invalidateByUserIds(Collections.singletonList(entity.getId()));
     }
 
     /**
@@ -149,6 +157,8 @@ public class UserService {
             String identity = Securitys.getUserId();
             AuditableUtil.setUpdated(updated, identity);
             userMapper.updateById(updated);
+            // 禁用用户后立即失效其令牌（仅禁用时；启用时无旧令牌需清理）
+            authenticationTokenStore.invalidateByUserIds(Collections.singletonList(id));
         }
     }
 
@@ -166,6 +176,8 @@ public class UserService {
         entity.setPassword(passwordEncoder.encode(password));
         AuditableUtil.setUpdated(entity, identity);
         userMapper.updateById(entity);
+        // 密码已重置，旧令牌必须失效
+        authenticationTokenStore.invalidateByUserIds(Collections.singletonList(id));
     }
 
     /**
@@ -213,6 +225,8 @@ public class UserService {
         entity.setPassword(passwordEncoder.encode(newPassword));
         AuditableUtil.setUpdated(entity, identity);
         userMapper.updateById(entity);
+        // 密码已变更，失效该用户全部令牌（含当前会话）
+        authenticationTokenStore.invalidateByUserIds(Collections.singletonList(userId));
     }
 
     /**
@@ -222,9 +236,10 @@ public class UserService {
      */
     public UserVO getById(String id) {
         UserEntity entity = userMapper.selectById(id);
-        if (entity != null) {
-            entity.setPassword(SymbolConstant.PASSWORD_PLACEHOLDER);
+        if (entity == null) {
+            throw ExceptionUtil.prompt("用户不存在或者已经失效");
         }
+        entity.setPassword(SymbolConstant.PASSWORD_PLACEHOLDER);
         UserVO vo = UserKit.toVO(entity);
         vo.setOrganizationName(organizationMapper.getNameById(entity.getOrganizationId()));
 

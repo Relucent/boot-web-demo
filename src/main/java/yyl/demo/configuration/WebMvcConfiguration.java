@@ -1,19 +1,16 @@
 package yyl.demo.configuration;
 
 import java.util.Date;
-import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
-import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.github.relucent.base.common.time.DateUtil;
 
-import yyl.demo.common.resolver.PaginationArgumentResolver;
 import yyl.demo.security.interceptor.SecurityHandlerInterceptor;
 
 @Configuration
@@ -26,18 +23,6 @@ public class WebMvcConfiguration implements WebMvcConfigurer {
 	@Override
 	public void addInterceptors(InterceptorRegistry registry) {
 		registry.addInterceptor(new SecurityHandlerInterceptor()).addPathPatterns("/rest/**");
-	}
-
-	/**
-	 * <pre>
-	 *  <mvc:argument-resolvers>
-	 *      <bean class="edmp.common.resolver.PaginationMethodArgumentResolver" />
-	 *  </mvc:argument-resolvers>
-	 * </pre>
-	 */
-	@Override
-	public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
-		resolvers.add(new PaginationArgumentResolver());
 	}
 
 	/**

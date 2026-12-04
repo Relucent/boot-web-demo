@@ -4,23 +4,27 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Configuration;
 
+import lombok.AccessLevel;
 import lombok.Data;
+import lombok.experimental.FieldDefaults;
 
-@ConfigurationProperties(prefix = "custom.executors")
-@Component
 @Data
+@Configuration
+@ConfigurationProperties(prefix = "custom.executors")
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class ExecutorProperties {
 
-    private Map<String, ExecutorItem> executors = new HashMap<>();
+    Map<String, ExecutorItem> executors = new HashMap<>();
 
     @Data
+    @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class ExecutorItem {
 
-        private Integer core;
-        private Integer max;
-        private Integer queue;
+        Integer core;
+        Integer max;
+        Integer queue;
 
         public int getOrDefaultCore() {
             return core != null ? core : Runtime.getRuntime().availableProcessors() * 2;

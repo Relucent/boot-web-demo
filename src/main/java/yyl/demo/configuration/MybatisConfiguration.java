@@ -18,6 +18,7 @@ public class MybatisConfiguration {
      */
     @Bean
     MybatisPlusInterceptor mybatisPlusInterceptor() {
+        // 多数据源场景下不指定 DbType，由拦截器根据当前连接的 JDBC URL 自动识别方言
         PaginationInnerInterceptor paginationInterceptor = new PaginationInnerInterceptor();
         paginationInterceptor.setMaxLimit(5000L);
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();

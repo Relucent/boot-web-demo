@@ -4,7 +4,6 @@
 *.war
 *.ear
 
-
 # Maven
 target/
 *.ser
@@ -37,3 +36,5 @@ Thumbs.db
 *.log
 *.log.*
 
+# Other
+.workbuddy

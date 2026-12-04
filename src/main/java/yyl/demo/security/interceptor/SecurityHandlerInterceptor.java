@@ -1,8 +1,5 @@
 package yyl.demo.security.interceptor;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.AsyncHandlerInterceptor;
@@ -10,6 +7,8 @@ import org.springframework.web.servlet.AsyncHandlerInterceptor;
 import com.github.relucent.base.common.json.JsonUtil;
 import com.github.relucent.base.plugin.model.Result;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import yyl.demo.common.constant.IdConstant;
 import yyl.demo.common.util.WebUtil;
 import yyl.demo.security.Securitys;

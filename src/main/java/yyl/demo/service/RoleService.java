@@ -30,6 +30,7 @@ import yyl.demo.model.qo.RoleQO;
 import yyl.demo.model.ro.RoleRO;
 import yyl.demo.model.vo.RoleVO;
 import yyl.demo.security.Securitys;
+import yyl.demo.security.store.AuthenticationTokenStore;
 
 /**
  * 角色管理
@@ -48,6 +49,9 @@ public class RoleService {
 
     @Autowired
     private RolePermissionMapper rolePermissionMapper;
+
+    @Autowired
+    private AuthenticationTokenStore authenticationTokenStore;
 
     // ==============================Methods==========================================
     /**
@@ -73,6 +77,8 @@ public class RoleService {
      * @param id 角色ID
      */
     public void deleteById(String id) {
+        // 角色删除后权限已回收，先记下受影响用户，稍后失效其令牌
+        List<String> affectedUserIds = userRoleMapper.findUserIdsByRoleId(id);
         // 删除用户角色关联数据
         userRoleMapper.deleteByRoleId(id);
         // 删除角色权限关联数据
@@ -85,6 +91,7 @@ public class RoleService {
         String identity = Securitys.getUserId();
         AuditableUtil.setUpdated(updated, identity);
         roleMapper.updateById(updated);
+        authenticationTokenStore.invalidateByUserIds(affectedUserIds);
     }
 
     /**
@@ -104,6 +111,8 @@ public class RoleService {
 
         // 更新角色功能权限
         updateRolePermissions(entity.getId(), dto.getPermissionIds());
+        // 角色编码/权限可能变更，失效持有该角色的用户令牌
+        authenticationTokenStore.invalidateByUserIds(userRoleMapper.findUserIdsByRoleId(entity.getId()));
     }
 
     /**

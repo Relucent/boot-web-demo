@@ -3,7 +3,6 @@ package yyl.demo.service;
 import java.io.IOException;
 import java.io.InputStream;
 
-import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -12,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.github.relucent.base.common.exception.ExceptionUtil;
 import com.github.relucent.base.common.identifier.IdUtil;
+import com.github.relucent.base.common.io.FilenameUtil;
 
 import yyl.demo.common.standard.AuditableUtil;
 import yyl.demo.component.FileStoreComponent;
@@ -54,11 +54,12 @@ public class FileService {
         // 生成文件存储路径
         String path = createPath(id);
         String filename = file.getOriginalFilename();
-        String extension = FilenameUtils.getExtension(filename);
+        String extension = FilenameUtil.getExtension(filename);
         String contentType = file.getContentType();
         Long length = file.getSize();
 
         try (InputStream input = file.getInputStream()) {
+            // 存储失败会抛 UncheckedIOException，触发事务回滚，避免写入无实体文件的脏记录
             fileStoreComponent.put(path, input);
         } catch (IOException e) {
             throw ExceptionUtil.prompt("文件上传失败");

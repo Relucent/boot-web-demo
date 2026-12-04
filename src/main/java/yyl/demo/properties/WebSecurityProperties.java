@@ -5,26 +5,28 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+import lombok.AccessLevel;
 import lombok.Data;
+import lombok.experimental.FieldDefaults;
 
 @ConfigurationProperties(prefix = "custom.security.web-security")
 @Component
 @Data
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class WebSecurityProperties {
 
     /** 不需要进行身份认证直接可以访问的URL */
-    private String[] permitAllUrls = {};
+    String[] permitAllUrls = {};
 
     /** 需要进行身份认证才能访问的URL */
-    private String[] authenticatedUrls = { "/rest/**" };
+    String[] authenticatedUrls = { "/rest/**" };
 
     /** 端点URL（不需要进行身份认证） */
-    private String[] endpointUrls = {
+    String[] endpointUrls = {
             // 监控
-            "/actuator/**", "/actuator/**/**",
-            // 网关 Swagger
-            "/doc.html", "/v2/api-docs/**", "/v3/api-docs/**", //
-            "/swagger-resources/**", "/webjars/**", "/swagger/**", "/swagger-ui/**", //
+            "/actuator/**",
+            // 网关 Swagger（springdoc 3 使用 /v3/api-docs 与 /swagger-ui）
+            "/v3/api-docs/**", "/swagger-ui/**", //
             // 网站图标
             "/favicon.ico", //
             // 静态资源
@@ -32,7 +34,7 @@ public class WebSecurityProperties {
     };
 
     /** 用户访问令牌有效期 （默认1天） */
-    private Duration accessTokenTtl = Duration.parse("P1D");
+    Duration accessTokenTtl = Duration.parse("P1D");
     /** 用户访问令牌最长空闲时间 （默认1小时） */
-    private Duration accessTokenMaxIdleTime = Duration.parse("PT10H");
+    Duration accessTokenMaxIdleTime = Duration.parse("PT10H");
 }

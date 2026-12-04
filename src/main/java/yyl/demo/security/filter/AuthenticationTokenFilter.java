@@ -3,11 +3,6 @@ package yyl.demo.security.filter;
 import java.io.IOException;
 import java.util.Collection;
 
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
@@ -15,6 +10,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import yyl.demo.security.model.AuthenticatedUser;
 import yyl.demo.security.model.UserPrincipal;
 import yyl.demo.security.store.AuthenticationTokenStore;
@@ -76,7 +75,8 @@ public class AuthenticationTokenFilter extends OncePerRequestFilter {
         Collection<? extends GrantedAuthority> authorities = authenticated.getAuthorities();
 
         // 保存登录信息到安全上下文
-        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(authenticated, null, authorities);
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(authenticated,
+                null, authorities);
         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         SecurityContextHolder.getContext().setAuthentication(authentication);
     }

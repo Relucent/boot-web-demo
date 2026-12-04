@@ -2,12 +2,11 @@ package yyl.demo.security.util;
 
 import java.util.Optional;
 
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.util.WebUtils;
 
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import yyl.demo.common.constant.SecurityConstant;
 
 public class AccessTokenUtil {
@@ -29,7 +28,8 @@ public class AccessTokenUtil {
 
         // 从Cookie中获取访问令牌
         if (StringUtils.isEmpty(token)) {
-            token = Optional.ofNullable(WebUtils.getCookie(request, SecurityConstant.ACCESS_TOKEN_HEADER)).map(Cookie::getValue).orElse(null);
+            token = Optional.ofNullable(WebUtils.getCookie(request, SecurityConstant.ACCESS_TOKEN_HEADER))
+                    .map(Cookie::getValue).orElse(null);
         }
 
         // 从请求参数中获取访问令牌

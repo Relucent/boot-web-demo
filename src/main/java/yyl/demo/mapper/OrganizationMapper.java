@@ -48,7 +48,7 @@ public interface OrganizationMapper extends BaseMapper<OrganizationEntity> {
         LambdaQueryWrapper<OrganizationEntity> lqw = Wrappers.lambdaQuery();
         lqw.eq(OrganizationEntity::getName, name);
         lqw.eq(OrganizationEntity::getDeleted, IntBoolEnum.N.value());
-        return selectOne(lqw);
+        return selectOne(lqw, false);
     }
 
     /**

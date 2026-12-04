@@ -1,6 +1,10 @@
 package yyl.demo.common.constant;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 /** 符号常量 */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class SymbolConstant {
     /** 空字符串 */
     public static final String EMPTY = "";

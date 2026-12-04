@@ -2,12 +2,11 @@ package yyl.demo.security;
 
 import java.util.Optional;
 
-import javax.servlet.http.HttpServletRequest;
-
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import jakarta.servlet.http.HttpServletRequest;
 import yyl.demo.common.context.WebContextHolder;
 import yyl.demo.security.model.AuthenticatedUser;
 import yyl.demo.security.model.UserPrincipal;

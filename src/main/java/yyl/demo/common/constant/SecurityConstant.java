@@ -1,8 +1,12 @@
 package yyl.demo.common.constant;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 /**
  * 权限常量
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class SecurityConstant {
 
     /** 角色前缀 */

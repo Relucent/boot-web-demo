@@ -4,9 +4,6 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -28,6 +25,8 @@ import com.github.relucent.base.plugin.model.Result;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import yyl.demo.component.FileStoreComponent.FileMeta;
 import yyl.demo.model.vo.FileVO;
@@ -94,12 +93,14 @@ public class FileController {
         String contentType = vo.getContentType();
 
         FileMeta meta = fileService.getFileMeta(path);
+        // 文件记录存在但实体文件丢失时，返回空响应而不是让异步写出阶段抛异常
+        if (!meta.exists()) {
+            log.warn("文件记录存在但实体文件丢失: {}", path);
+            return doDownloadNull(mode);
+        }
         // 流必须延迟到响应体实际写出时才打开/关闭，不能在方法返回时关闭
         StreamingResponseBody body = output -> {
             try (InputStream input = meta.openInputStream()) {
-                if (input == null) {
-                    return;
-                }
                 IoUtil.copyLarge(input, output);
             }
         };

@@ -3,15 +3,17 @@ package yyl.demo.model.dto;
 import java.io.Serializable;
 import java.util.List;
 
-import javax.validation.constraints.NotEmpty;
-
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotEmpty;
+import lombok.AccessLevel;
 import lombok.Data;
+import lombok.experimental.FieldDefaults;
 import yyl.demo.common.validation.Valids;
 
 @Schema(name = "用户_UserDTO")
 @SuppressWarnings("serial")
 @Data
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class UserDTO implements Serializable {
 
     @Schema(description = "ID")

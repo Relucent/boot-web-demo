@@ -1,6 +1,6 @@
 package yyl.demo.common.validation;
 
-import javax.validation.groups.Default;
+import jakarta.validation.groups.Default;
 
 public class Valids {
 

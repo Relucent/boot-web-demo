@@ -69,4 +69,19 @@ public interface UserRoleMapper extends BaseMapper<UserRoleEntity> {
                         .distinct()//
                         .collect(Collectors.toList());
     }
+
+    /**
+     * 根据角色查询持有该角色的用户ID列表
+     * @param roleId 角色ID
+     * @return 用户ID列表
+     */
+    default List<String> findUserIdsByRoleId(String roleId) {
+        return selectList(Wrappers.<UserRoleEntity>lambdaQuery()//
+                .select(UserRoleEntity::getUserId)//
+                .eq(UserRoleEntity::getRoleId, roleId))//
+                        .stream()//
+                        .map(UserRoleEntity::getUserId)//
+                        .distinct()//
+                        .collect(Collectors.toList());
+    }
 }

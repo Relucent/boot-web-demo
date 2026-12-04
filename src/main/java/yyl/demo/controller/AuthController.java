@@ -1,8 +1,5 @@
 package yyl.demo.controller;
 
-import javax.annotation.security.PermitAll;
-import javax.servlet.http.HttpServletRequest;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,6 +11,8 @@ import com.github.relucent.base.plugin.model.Result;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.security.PermitAll;
+import jakarta.servlet.http.HttpServletRequest;
 import yyl.demo.common.context.WebContextHolder;
 import yyl.demo.model.dto.UsernamePasswordDTO;
 import yyl.demo.model.vo.RsaPublicKeyVO;
@@ -48,7 +47,7 @@ public class AuthController {
     }
 
     @Operation(summary = " 用户登出")
-    @RequestMapping(method = { RequestMethod.GET, RequestMethod.POST }, value = "/logout")
+    @RequestMapping(value = "/logout", method = { RequestMethod.GET, RequestMethod.POST })
     @PermitAll
     public Result<?> logout() {
         authenticationTokenService.logout();
